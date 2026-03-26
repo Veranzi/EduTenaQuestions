@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CBE Transition — Needs Assessment</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue:    #1E40AF;
+      --blue-l:  #DBEAFE;
+      --blue-m:  #3B82F6;
+      --green:   #059669;
+      --green-l: #D1FAE5;
+      --bg:      #F8FAFC;
+      --white:   #FFFFFF;
+      --border:  #E2E8F0;
+      --text:    #1E293B;
+      --muted:   #64748B;
+      --error:   #DC2626;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    .hero {
+      background: var(--blue);
+      padding: 48px 24px 40px;
+      text-align: center;
+      color: white;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 16px;
+    }
+    .hero h1 { font-size: clamp(22px,4vw,36px); font-weight: 700; margin-bottom: 8px; }
+    .hero p  { font-size: 14px; opacity: 0.8; max-width: 520px; margin: 0 auto; line-height: 1.7; }
+
+    /* ── Progress ── */
+    .progress-wrap {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .progress-inner { max-width: 760px; margin: 0 auto; }
+    .progress-meta  { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .progress-meta strong { color: var(--blue); }
+    .progress-bar { height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--blue-m)); border-radius: 99px; transition: width 0.4s ease; width: 0%; }
+
+    /* ── Role selector ── */
+    .role-screen {
+      max-width: 760px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .role-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .role-sub   { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .role-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 14px; }
+    .role-card  {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: white;
+    }
+    .role-card:hover { border-color: var(--blue-m); background: var(--blue-l); transform: translateY(-2px); }
+    .role-card.selected { border-color: var(--blue); background: var(--blue-l); }
+    .role-card .rc-icon { font-size: 32px; margin-bottom: 10px; }
+    .role-card .rc-title { font-size: 15px; font-weight: 700; color: var(--text); }
+    .role-card .rc-desc  { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* ── Form sections ── */
+    .form-wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    .section-header {
+      background: var(--blue);
+      color: white;
+      border-radius: 12px 12px 0 0;
+      padding: 16px 22px;
+      margin-bottom: 0;
+    }
+    .section-header .sh-label { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.7; margin-bottom: 2px; }
+    .section-header h2 { font-size: 17px; font-weight: 700; }
+
+    .section-body {
+      background: white;
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 28px 24px;
+      margin-bottom: 24px;
+    }
+
+    .part-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      border-bottom: 2px solid var(--blue-l);
+      padding-bottom: 6px;
+      margin: 28px 0 18px;
+    }
+    .part-title:first-child { margin-top: 0; }
+
+    /* Question */
+    .q-block { margin-bottom: 26px; }
+    .q-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      gap: 8px;
+    }
+    .q-num  { color: var(--blue); min-width: 24px; }
+    .q-hint { font-size: 11px; color: var(--muted); font-weight: 400; margin-bottom: 12px; padding-left: 32px; }
+
+    /* Radio / Checkbox */
+    .options-list { display: flex; flex-direction: column; gap: 8px; padding-left: 8px; }
+    .opt-item { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .opt-item input[type="radio"],
+    .opt-item input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: var(--blue);
+      width: 16px; height: 16px;
+      flex-shrink: 0;
+    }
+    .opt-item label { font-size: 13px; color: var(--text); cursor: pointer; line-height: 1.5; }
+
+    /* Scale */
+    .scale-wrap { overflow-x: auto; }
+    .scale-table { width: 100%; border-collapse: collapse; min-width: 380px; }
+    .scale-table th, .scale-table td {
+      border: 1px solid var(--border);
+      text-align: center;
+      padding: 10px 6px;
+      font-size: 12px;
+    }
+    .scale-table th { background: var(--blue-l); color: var(--blue); font-weight: 700; }
+    .scale-table td input[type="radio"] { accent-color: var(--blue); width: 18px; height: 18px; }
+
+    /* Importance matrix */
+    .matrix-wrap { overflow-x: auto; }
+    .matrix-table { width: 100%; border-collapse: collapse; min-width: 500px; }
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      font-size: 12px;
+      text-align: center;
+    }
+    .matrix-table th { background: var(--blue-l); color: var(--blue); font-weight: 700; }
+    .matrix-table td:first-child { text-align: left; font-weight: 500; background: #FAFBFF; }
+    .matrix-table td input[type="radio"] { accent-color: var(--blue); width: 16px; height: 16px; }
+
+    /* Textarea */
+    .q-textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      resize: vertical;
+      min-height: 90px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .q-textarea:focus { border-color: var(--blue); }
+    .q-input {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .q-input:focus { border-color: var(--blue); }
+
+    /* Nav buttons */
+    .nav-btns {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 32px;
+      gap: 12px;
+    }
+    .btn {
+      padding: 12px 28px;
+      border-radius: 9px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none;
+    }
+    .btn-back    { background: white; border: 1.5px solid var(--border); color: var(--muted); }
+    .btn-back:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-next    { background: var(--blue); color: white; }
+    .btn-next:hover { background: #1e3a8a; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(30,64,175,0.3); }
+    .btn-submit  { background: var(--green); color: white; }
+    .btn-submit:hover { background: #047857; }
+
+    /* Thank you screen */
+    .thankyou {
+      display: none;
+      text-align: center;
+      padding: 60px 24px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .thankyou.active { display: block; }
+    .ty-icon { font-size: 56px; margin-bottom: 20px; }
+    .ty-title { font-size: 26px; font-weight: 700; color: var(--blue); margin-bottom: 12px; }
+    .ty-sub   { font-size: 14px; color: var(--muted); line-height: 1.8; margin-bottom: 28px; }
+    .ty-card  {
+      background: var(--green-l);
+      border: 1px solid #A7F3D0;
+      border-radius: 12px;
+      padding: 20px;
+      font-size: 13px;
+      color: var(--green);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">Needs Assessment · 2025</div>
+  <h1>CBE Transition Survey</h1>
+  <p>Help us understand the challenges you face with Competency-Based Education and how we can best support you.</p>
+</div>
+
+<!-- Progress bar -->
+<div class="progress-wrap" id="progress-wrap" style="display:none">
+  <div class="progress-inner">
+    <div class="progress-meta">
+      <span>Step <strong id="step-label">1</strong> of <strong id="step-total">3</strong></span>
+      <span id="step-name">Background</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+</div>
+
+<!-- Role selection -->
+<div class="form-wrap" id="role-screen">
+  <div class="role-title">Who are you?</div>
+  <div class="role-sub">Select your role so we can show you the right questions.</div>
+  <div class="role-cards">
+    <div class="role-card" onclick="selectRole('teacher')">
+      <div class="rc-icon">👩‍🏫</div>
+      <div class="rc-title">Teacher / Educator</div>
+      <div class="rc-desc">I teach in a CBE school</div>
+    </div>
+    <div class="role-card" onclick="selectRole('parent')">
+      <div class="rc-icon">👨‍👩‍👧</div>
+      <div class="rc-title">Parent / Guardian</div>
+      <div class="rc-desc">My child attends a CBE school</div>
+    </div>
+    <div class="role-card" onclick="selectRole('student')">
+      <div class="rc-icon">🎒</div>
+      <div class="rc-title">Student</div>
+      <div class="rc-desc">I am a student in a CBE school</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── TEACHER FORM ── -->
+<div class="form-wrap" id="form-teacher" style="display:none">
+
+  <div class="form-section active" id="t-s1">
+    <div class="section-header"><div class="sh-label">Section A · Teachers</div><h2>Part 1: Understanding of CBE</h2></div>
+    <div class="section-body">
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q1.</span> How familiar are you with the CBE framework?</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="radio" name="t1" value="1"><label>1 – Not at all familiar</label></label>
+          <label class="opt-item"><input type="radio" name="t1" value="2"><label>2 – Slightly familiar</label></label>
+          <label class="opt-item"><input type="radio" name="t1" value="3"><label>3 – Moderately familiar</label></label>
+          <label class="opt-item"><input type="radio" name="t1" value="4"><label>4 – Very familiar</label></label>
+          <label class="opt-item"><input type="radio" name="t1" value="5"><label>5 – Fully trained and implementing it</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q2.</span> How long has your school been implementing CBE?</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="radio" name="t2" value="lt1"><label>Less than 1 year</label></label>
+          <label class="opt-item"><input type="radio" name="t2" value="1-2"><label>1–2 years</label></label>
+          <label class="opt-item"><input type="radio" name="t2" value="3-4"><label>3–4 years</label></label>
+          <label class="opt-item"><input type="radio" name="t2" value="4+"><label>More than 4 years</label></label>
+          <label class="opt-item"><input type="radio" name="t2" value="none"><label>Not yet started</label></label>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns"><div></div><button class="btn btn-next" onclick="tNext(1)">Next →</button></div>
+  </div>
+
+  <div class="form-section" id="t-s2">
+    <div class="section-header"><div class="sh-label">Section A · Teachers</div><h2>Part 2: Challenges in CBE Transition</h2></div>
+    <div class="section-body">
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q3.</span> What are the biggest challenges you face implementing CBE?</div>
+        <div class="q-hint">Select all that apply</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="checkbox" name="t3" value="a"><label>Lack of adequate training / professional development</label></label>
+          <label class="opt-item"><input type="checkbox" name="t3" value="b"><label>Difficulty designing competency-based assessments</label></label>
+          <label class="opt-item"><input type="checkbox" name="t3" value="c"><label>Large class sizes making individual tracking difficult</label></label>
+          <label class="opt-item"><input type="checkbox" name="t3" value="d"><label>Insufficient teaching and learning materials</label></label>
+          <label class="opt-item"><input type="checkbox" name="t3" value="e"><label>Resistance from parents / community</label></label>
+          <label class="opt-item"><input type="checkbox" name="t3" value="f"><label>Time constraints</label></label>
+          <label class="opt-item"><input type="checkbox" name="t3" value="g"><label>Unclear national guidelines or policy direction</label></label>
+          <label class="opt-item"><input type="checkbox" name="t3" value="h"><label>Lack of digital tools / technology support</label></label>
+          <label class="opt-item"><input type="checkbox" name="t3" value="i"><label>Student motivation and engagement challenges</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q4.</span> How much has the CBE transition affected your workload?</div>
+        <div class="q-hint">1 = No change at all &nbsp;|&nbsp; 5 = Significantly increased workload</div>
+        <div class="scale-wrap">
+          <table class="scale-table">
+            <thead><tr><th>1 – No change</th><th>2</th><th>3 – Moderate</th><th>4</th><th>5 – Very high</th></tr></thead>
+            <tbody><tr>
+              <td><input type="radio" name="t4" value="1"></td>
+              <td><input type="radio" name="t4" value="2"></td>
+              <td><input type="radio" name="t4" value="3"></td>
+              <td><input type="radio" name="t4" value="4"></td>
+              <td><input type="radio" name="t4" value="5"></td>
+            </tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q5.</span> Describe your single greatest challenge with CBE:</div>
+        <textarea class="q-textarea" name="t5" placeholder="Share your experience…"></textarea>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-back" onclick="tBack(2)">← Back</button>
+      <button class="btn btn-next" onclick="tNext(2)">Next →</button>
+    </div>
+  </div>
+
+  <div class="form-section" id="t-s3">
+    <div class="section-header"><div class="sh-label">Section A · Teachers</div><h2>Part 3: Support Needs & Solutions</h2></div>
+    <div class="section-body">
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q6.</span> Which types of support would help you most?</div>
+        <div class="q-hint">Select all that apply</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="checkbox" name="t6" value="a"><label>Structured CBE lesson planning tools / templates</label></label>
+          <label class="opt-item"><input type="checkbox" name="t6" value="b"><label>Competency tracking software or digital gradebook</label></label>
+          <label class="opt-item"><input type="checkbox" name="t6" value="c"><label>Ready-made competency-based assessment banks</label></label>
+          <label class="opt-item"><input type="checkbox" name="t6" value="d"><label>Professional development / training workshops</label></label>
+          <label class="opt-item"><input type="checkbox" name="t6" value="e"><label>Peer learning communities (with other CBE teachers)</label></label>
+          <label class="opt-item"><input type="checkbox" name="t6" value="f"><label>Parent communication tools</label></label>
+          <label class="opt-item"><input type="checkbox" name="t6" value="g"><label>Student progress dashboards</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q7.</span> How open are you to using a digital solution for CBE?</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="radio" name="t7" value="1"><label>Very open — actively looking for one</label></label>
+          <label class="opt-item"><input type="radio" name="t7" value="2"><label>Open — would try it</label></label>
+          <label class="opt-item"><input type="radio" name="t7" value="3"><label>Neutral — depends on the tool</label></label>
+          <label class="opt-item"><input type="radio" name="t7" value="4"><label>Somewhat reluctant</label></label>
+          <label class="opt-item"><input type="radio" name="t7" value="5"><label>Not open at all</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q8.</span> What is the most important feature a CBE solution must have?</div>
+        <textarea class="q-textarea" name="t8" placeholder="Describe the must-have feature…"></textarea>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-back" onclick="tBack(3)">← Back</button>
+      <button class="btn btn-next" onclick="goToShared('teacher')">Next →</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── PARENT FORM ── -->
+<div class="form-wrap" id="form-parent" style="display:none">
+
+  <div class="form-section active" id="p-s1">
+    <div class="section-header"><div class="sh-label">Section B · Parents</div><h2>Part 1: Awareness of CBE</h2></div>
+    <div class="section-body">
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q1.</span> Are you aware your child's school is transitioning to CBE?</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="radio" name="p1" value="1"><label>Yes, I am well informed</label></label>
+          <label class="opt-item"><input type="radio" name="p1" value="2"><label>I have heard about it but don't fully understand it</label></label>
+          <label class="opt-item"><input type="radio" name="p1" value="3"><label>I've heard the term but don't know what it means</label></label>
+          <label class="opt-item"><input type="radio" name="p1" value="4"><label>No, I was not aware</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q2.</span> How has the school communicated the CBE transition to you?</div>
+        <div class="q-hint">Select all that apply</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="checkbox" name="p2" value="a"><label>School meetings / barazas</label></label>
+          <label class="opt-item"><input type="checkbox" name="p2" value="b"><label>Letters or circulars sent home</label></label>
+          <label class="opt-item"><input type="checkbox" name="p2" value="c"><label>SMS or WhatsApp messages</label></label>
+          <label class="opt-item"><input type="checkbox" name="p2" value="d"><label>Through my child</label></label>
+          <label class="opt-item"><input type="checkbox" name="p2" value="e"><label>Social media</label></label>
+          <label class="opt-item"><input type="checkbox" name="p2" value="f"><label>I have not received any communication</label></label>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns"><div></div><button class="btn btn-next" onclick="pNext(1)">Next →</button></div>
+  </div>
+
+  <div class="form-section" id="p-s2">
+    <div class="section-header"><div class="sh-label">Section B · Parents</div><h2>Part 2: Challenges & Support Needs</h2></div>
+    <div class="section-body">
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q3.</span> What challenges have you experienced with the CBE transition?</div>
+        <div class="q-hint">Select all that apply</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="checkbox" name="p3" value="a"><label>I don't understand how CBE assessment works</label></label>
+          <label class="opt-item"><input type="checkbox" name="p3" value="b"><label>I can't effectively help my child with CBE homework</label></label>
+          <label class="opt-item"><input type="checkbox" name="p3" value="c"><label>School reports are confusing and hard to understand</label></label>
+          <label class="opt-item"><input type="checkbox" name="p3" value="d"><label>My child is struggling with the new approach</label></label>
+          <label class="opt-item"><input type="checkbox" name="p3" value="e"><label>CBE requires materials / resources I cannot afford</label></label>
+          <label class="opt-item"><input type="checkbox" name="p3" value="f"><label>I feel left out of my child's learning journey</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q4.</span> What would help you best support your child under CBE?</div>
+        <div class="q-hint">Select all that apply</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="checkbox" name="p4" value="a"><label>Simple guides explaining what CBE is and how it works</label></label>
+          <label class="opt-item"><input type="checkbox" name="p4" value="b"><label>Regular updates on my child's competency progress</label></label>
+          <label class="opt-item"><input type="checkbox" name="p4" value="c"><label>Suggestions on how to support learning at home</label></label>
+          <label class="opt-item"><input type="checkbox" name="p4" value="d"><label>A way to communicate easily with my child's teacher</label></label>
+          <label class="opt-item"><input type="checkbox" name="p4" value="e"><label>Access to learning materials my child can use at home</label></label>
+          <label class="opt-item"><input type="checkbox" name="p4" value="f"><label>Workshops or information sessions for parents</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q5.</span> Would you use a mobile app to track your child's CBE progress?</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="radio" name="p5" value="1"><label>Yes, definitely</label></label>
+          <label class="opt-item"><input type="radio" name="p5" value="2"><label>Yes, if it is simple and free</label></label>
+          <label class="opt-item"><input type="radio" name="p5" value="3"><label>Maybe</label></label>
+          <label class="opt-item"><input type="radio" name="p5" value="4"><label>No</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q6.</span> What is your biggest concern about CBE you would like addressed?</div>
+        <textarea class="q-textarea" name="p6" placeholder="Share your concern…"></textarea>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-back" onclick="pBack(2)">← Back</button>
+      <button class="btn btn-next" onclick="goToShared('parent')">Next →</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── STUDENT FORM ── -->
+<div class="form-wrap" id="form-student" style="display:none">
+
+  <div class="form-section active" id="s-s1">
+    <div class="section-header"><div class="sh-label">Section C · Students</div><h2>Part 1: Your Experience with CBE</h2></div>
+    <div class="section-body">
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q1.</span> How do you feel about the way you are being taught and assessed under CBE?</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="radio" name="s1" value="1"><label>I really enjoy it 😊</label></label>
+          <label class="opt-item"><input type="radio" name="s1" value="2"><label>It's okay</label></label>
+          <label class="opt-item"><input type="radio" name="s1" value="3"><label>I'm not sure</label></label>
+          <label class="opt-item"><input type="radio" name="s1" value="4"><label>I find it confusing 😕</label></label>
+          <label class="opt-item"><input type="radio" name="s1" value="5"><label>I don't like it</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q2.</span> What do you find most difficult about CBE?</div>
+        <div class="q-hint">Select all that apply</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="checkbox" name="s2" value="a"><label>I don't always understand what I am supposed to learn</label></label>
+          <label class="opt-item"><input type="checkbox" name="s2" value="b"><label>Tests and assessments feel different and confusing</label></label>
+          <label class="opt-item"><input type="checkbox" name="s2" value="c"><label>I feel behind compared to classmates</label></label>
+          <label class="opt-item"><input type="checkbox" name="s2" value="d"><label>I don't get enough feedback from my teacher</label></label>
+          <label class="opt-item"><input type="checkbox" name="s2" value="e"><label>I don't have materials to study at home</label></label>
+          <label class="opt-item"><input type="checkbox" name="s2" value="f"><label>I find it hard to know if I am doing well</label></label>
+          <label class="opt-item"><input type="checkbox" name="s2" value="g"><label>CBE is fine for me — no difficulties</label></label>
+        </div>
+      </div>
+    </div>
+    <div class="nav-btns"><div></div><button class="btn btn-next" onclick="stNext(1)">Next →</button></div>
+  </div>
+
+  <div class="form-section" id="s-s2">
+    <div class="section-header"><div class="sh-label">Section C · Students</div><h2>Part 2: What Would Help You</h2></div>
+    <div class="section-body">
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q3.</span> What would help you learn better under CBE?</div>
+        <div class="q-hint">Select all that apply</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="checkbox" name="s3" value="a"><label>Clearer explanations on what I need to learn</label></label>
+          <label class="opt-item"><input type="checkbox" name="s3" value="b"><label>More regular feedback on how I am doing</label></label>
+          <label class="opt-item"><input type="checkbox" name="s3" value="c"><label>Fun activities and games to learn competencies</label></label>
+          <label class="opt-item"><input type="checkbox" name="s3" value="d"><label>A way to track my own progress</label></label>
+          <label class="opt-item"><input type="checkbox" name="s3" value="e"><label>Extra help when I don't understand something</label></label>
+          <label class="opt-item"><input type="checkbox" name="s3" value="f"><label>Study materials I can use at home</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q4.</span> Do you have access to a phone, tablet or computer at home?</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="radio" name="s4" value="1"><label>Yes — my own device</label></label>
+          <label class="opt-item"><input type="radio" name="s4" value="2"><label>Yes — shared family device</label></label>
+          <label class="opt-item"><input type="radio" name="s4" value="3"><label>Sometimes / occasionally</label></label>
+          <label class="opt-item"><input type="radio" name="s4" value="4"><label>No</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q5.</span> If there was an app to help you track your learning, would you use it?</div>
+        <div class="options-list">
+          <label class="opt-item"><input type="radio" name="s5" value="1"><label>Yes, definitely! 🎉</label></label>
+          <label class="opt-item"><input type="radio" name="s5" value="2"><label>Yes, if it was fun and easy to use</label></label>
+          <label class="opt-item"><input type="radio" name="s5" value="3"><label>Maybe</label></label>
+          <label class="opt-item"><input type="radio" name="s5" value="4"><label>No</label></label>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">Q6.</span> What is the one thing that would make school better for you under CBE?</div>
+        <textarea class="q-textarea" name="s6" placeholder="Tell us in your own words…"></textarea>
+      </div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-back" onclick="stBack(2)">← Back</button>
+      <button class="btn btn-next" onclick="goToShared('student')">Next →</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── SHARED SECTION D ── -->
+<div class="form-wrap" id="form-shared" style="display:none">
+  <div class="section-header" style="border-radius:12px 12px 0 0">
+    <div class="sh-label">Section D · All Respondents</div>
+    <h2>Solution Fit — For Everyone</h2>
+  </div>
+  <div class="section-body">
+    <p style="font-size:13px;color:var(--muted);margin-bottom:24px;line-height:1.7">This final section helps us understand whether and how our solution can address your challenges with CBE.</p>
+
+    <div class="q-block">
+      <div class="q-label"><span class="q-num">Q A.</span> Which types of support do you need most right now?</div>
+      <div class="q-hint">Select your top 3</div>
+      <div class="options-list">
+        <label class="opt-item"><input type="checkbox" name="d1" value="a"><label>Better tools to track learning / competency progress</label></label>
+        <label class="opt-item"><input type="checkbox" name="d1" value="b"><label>Clearer communication between school and home</label></label>
+        <label class="opt-item"><input type="checkbox" name="d1" value="c"><label>Quality learning resources aligned to CBE</label></label>
+        <label class="opt-item"><input type="checkbox" name="d1" value="d"><label>Professional training and capacity building</label></label>
+        <label class="opt-item"><input type="checkbox" name="d1" value="e"><label>Affordable, accessible digital learning tools</label></label>
+        <label class="opt-item"><input type="checkbox" name="d1" value="f"><label>A community of support (peers, mentors, coaches)</label></label>
+        <label class="opt-item"><input type="checkbox" name="d1" value="g"><label>Policy clarity and guidance</label></label>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label"><span class="q-num">Q B.</span> How important are these features in a CBE solution?</div>
+      <div class="matrix-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th style="text-align:left">Feature</th>
+              <th>Not Imp.</th><th>Slightly</th><th>Neutral</th><th>Important</th><th>Very Imp.</th>
+            </tr>
+          </thead>
+          <tbody id="matrix-body">
+            <tr><td>Affordable / free to use</td><td><input type="radio" name="m1" value="1"></td><td><input type="radio" name="m1" value="2"></td><td><input type="radio" name="m1" value="3"></td><td><input type="radio" name="m1" value="4"></td><td><input type="radio" name="m1" value="5"></td></tr>
+            <tr><td>Available in Swahili</td><td><input type="radio" name="m2" value="1"></td><td><input type="radio" name="m2" value="2"></td><td><input type="radio" name="m2" value="3"></td><td><input type="radio" name="m2" value="4"></td><td><input type="radio" name="m2" value="5"></td></tr>
+            <tr><td>Works offline (no constant internet)</td><td><input type="radio" name="m3" value="1"></td><td><input type="radio" name="m3" value="2"></td><td><input type="radio" name="m3" value="3"></td><td><input type="radio" name="m3" value="4"></td><td><input type="radio" name="m3" value="5"></td></tr>
+            <tr><td>Easy to use without training</td><td><input type="radio" name="m4" value="1"></td><td><input type="radio" name="m4" value="2"></td><td><input type="radio" name="m4" value="3"></td><td><input type="radio" name="m4" value="4"></td><td><input type="radio" name="m4" value="5"></td></tr>
+            <tr><td>Ministry-endorsed / approved</td><td><input type="radio" name="m5" value="1"></td><td><input type="radio" name="m5" value="2"></td><td><input type="radio" name="m5" value="3"></td><td><input type="radio" name="m5" value="4"></td><td><input type="radio" name="m5" value="5"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label"><span class="q-num">Q C.</span> If you could recommend one change that would help most with the CBE transition, what would it be?</div>
+      <textarea class="q-textarea" name="d3" placeholder="Your recommendation…"></textarea>
+    </div>
+
+    <div class="q-block">
+      <div class="q-label"><span class="q-num">Q D.</span> Would you be interested in participating in a follow-up interview or product pilot?</div>
+      <div class="options-list">
+        <label class="opt-item"><input type="radio" name="d4" value="yes"><label>Yes — please contact me</label></label>
+        <label class="opt-item"><input type="radio" name="d4" value="maybe"><label>Maybe</label></label>
+        <label class="opt-item"><input type="radio" name="d4" value="no"><label>No</label></label>
+      </div>
+    </div>
+    <div class="q-block" id="contact-block">
+      <div class="q-label"><span class="q-num">Q E.</span> Contact details (optional — if you said Yes above)</div>
+      <input class="q-input" name="d5" type="text" placeholder="Phone or email…"/>
+    </div>
+  </div>
+  <div class="nav-btns">
+    <button class="btn btn-back" onclick="backToRole()">← Back</button>
+    <button class="btn btn-submit" onclick="submitForm()">Submit Response ✓</button>
+  </div>
+</div>
+
+<!-- Thank you -->
+<div class="form-wrap" id="thankyou-screen">
+  <div class="thankyou active">
+    <div class="ty-icon">🎉</div>
+    <div class="ty-title">Thank You!</div>
+    <div class="ty-sub">Your response has been recorded. Your insights are invaluable in shaping solutions that truly support the CBE transition for teachers, parents, and students.</div>
+    <div class="ty-card">We will review all responses and reach out to participants who expressed interest in our follow-up interviews and pilot programme.</div>
+  </div>
+</div>
+
+<script>
+  let currentRole = null;
+  let tStep = 1, pStep = 1, sStep = 1;
+  const tMax = 3, pMax = 2, sMax = 2;
+
+  function selectRole(role) {
+    currentRole = role;
+    document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+    event.currentTarget.classList.add('selected');
+
+    setTimeout(() => {
+      document.getElementById('role-screen').style.display = 'none';
+      document.getElementById('progress-wrap').style.display = 'block';
+      document.getElementById('form-' + role).style.display = 'block';
+      updateProgress(1, role === 'teacher' ? tMax + 1 : role === 'parent' ? pMax + 1 : sMax + 1, 'Background');
+    }, 200);
+  }
+
+  function updateProgress(step, total, name) {
+    document.getElementById('step-label').textContent = step;
+    document.getElementById('step-total').textContent = total;
+    document.getElementById('step-name').textContent = name;
+    document.getElementById('progress-fill').style.width = ((step / total) * 100) + '%';
+  }
+
+  // Teacher nav
+  function tNext(from) {
+    document.getElementById('t-s' + from).classList.remove('active');
+    document.getElementById('t-s' + (from + 1)).classList.add('active');
+    tStep = from + 1;
+    updateProgress(tStep, tMax + 1, tStep === 2 ? 'Challenges' : 'Support Needs');
+    window.scrollTo(0, 0);
+  }
+  function tBack(from) {
+    document.getElementById('t-s' + from).classList.remove('active');
+    document.getElementById('t-s' + (from - 1)).classList.add('active');
+    tStep = from - 1;
+    updateProgress(tStep, tMax + 1, tStep === 1 ? 'Background' : 'Challenges');
+    window.scrollTo(0, 0);
+  }
+
+  // Parent nav
+  function pNext(from) {
+    document.getElementById('p-s' + from).classList.remove('active');
+    document.getElementById('p-s' + (from + 1)).classList.add('active');
+    pStep = from + 1;
+    updateProgress(pStep, pMax + 1, 'Challenges & Needs');
+    window.scrollTo(0, 0);
+  }
+  function pBack(from) {
+    document.getElementById('p-s' + from).classList.remove('active');
+    document.getElementById('p-s' + (from - 1)).classList.add('active');
+    pStep = from - 1;
+    updateProgress(pStep, pMax + 1, 'Awareness');
+    window.scrollTo(0, 0);
+  }
+
+  // Student nav
+  function stNext(from) {
+    document.getElementById('s-s' + from).classList.remove('active');
+    document.getElementById('s-s' + (from + 1)).classList.add('active');
+    sStep = from + 1;
+    updateProgress(sStep, sMax + 1, 'What Would Help');
+    window.scrollTo(0, 0);
+  }
+  function stBack(from) {
+    document.getElementById('s-s' + from).classList.remove('active');
+    document.getElementById('s-s' + (from - 1)).classList.add('active');
+    sStep = from - 1;
+    updateProgress(sStep, sMax + 1, 'Your Experience');
+    window.scrollTo(0, 0);
+  }
+
+  function goToShared(role) {
+    document.getElementById('form-' + role).style.display = 'none';
+    document.getElementById('form-shared').style.display = 'block';
+    const total = role === 'teacher' ? tMax + 1 : role === 'parent' ? pMax + 1 : sMax + 1;
+    updateProgress(total, total, 'Solution Fit');
+    window.scrollTo(0, 0);
+  }
+
+  function backToRole() {
+    document.getElementById('form-shared').style.display = 'none';
+    document.getElementById('form-' + currentRole).style.display = 'block';
+    const total = currentRole === 'teacher' ? tMax + 1 : currentRole === 'parent' ? pMax + 1 : sMax + 1;
+    updateProgress(total - 1, total, 'Support Needs');
+    window.scrollTo(0, 0);
+  }
+
+  function submitForm() {
+    document.getElementById('form-shared').style.display = 'none';
+    document.getElementById('progress-wrap').style.display = 'none';
+    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('thankyou-screen').style.display = 'block';
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
