@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CBE Survey — Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --blue:    #1E40AF;
+      --blue-l:  #DBEAFE;
+      --blue-m:  #3B82F6;
+      --green:   #059669;
+      --green-l: #D1FAE5;
+      --bg:      #F8FAFC;
+      --white:   #FFFFFF;
+      --border:  #E2E8F0;
+      --text:    #1E293B;
+      --muted:   #64748B;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .header {
+      background: var(--blue);
+      padding: 32px 24px;
+      text-align: center;
+      color: white;
+    }
+    .header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .header p  { font-size: 13px; opacity: 0.8; }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-card .stat-num {
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+    .stat-card .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+    .stat-card.total { border-left: 4px solid var(--blue); }
+    .stat-card.teacher { border-left: 4px solid #8B5CF6; }
+    .stat-card.parent { border-left: 4px solid #F59E0B; }
+    .stat-card.student { border-left: 4px solid var(--green); }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .toolbar h2 { font-size: 18px; font-weight: 700; }
+    .toolbar-actions { display: flex; gap: 10px; }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+    .btn-export { background: var(--green); color: white; }
+    .btn-export:hover { background: #047857; }
+    .btn-refresh { background: white; border: 1.5px solid var(--border); color: var(--muted); }
+    .btn-refresh:hover { border-color: var(--blue); color: var(--blue); }
+
+    .table-wrap {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 700px;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--blue-l);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      position: sticky;
+      top: 0;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #F8FAFF; }
+
+    .role-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .role-badge.teacher { background: #EDE9FE; color: #7C3AED; }
+    .role-badge.parent  { background: #FEF3C7; color: #D97706; }
+    .role-badge.student { background: var(--green-l); color: var(--green); }
+
+    .answers-cell {
+      max-width: 400px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .answers-cell:hover {
+      white-space: normal;
+      overflow: visible;
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--muted);
+    }
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+
+    .auto-refresh {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>CBE Survey Admin</h1>
+  <p>View and export survey responses</p>
+</div>
+
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card total">
+      <div class="stat-num" id="count-total">-</div>
+      <div class="stat-label">Total Responses</div>
+    </div>
+    <div class="stat-card teacher">
+      <div class="stat-num" id="count-teacher">-</div>
+      <div class="stat-label">Teachers</div>
+    </div>
+    <div class="stat-card parent">
+      <div class="stat-num" id="count-parent">-</div>
+      <div class="stat-label">Parents</div>
+    </div>
+    <div class="stat-card student">
+      <div class="stat-num" id="count-student">-</div>
+      <div class="stat-label">Students</div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <h2>All Responses</h2>
+    <div class="toolbar-actions">
+      <button class="btn btn-refresh" onclick="loadData()">Refresh</button>
+      <a href="/api/responses/export" class="btn btn-export" style="text-decoration:none">Export CSV</a>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Role</th>
+          <th>Answers</th>
+          <th>Submitted At</th>
+          <th>IP Address</th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <tr><td colspan="5" class="empty-state"><div class="icon">📋</div>Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="auto-refresh">Auto-refreshes every 30 seconds</div>
+</div>
+
+<script>
+  async function loadData() {
+    try {
+      // Load stats
+      const statsRes = await fetch('/api/responses/stats');
+      const stats = await statsRes.json();
+      document.getElementById('count-total').textContent = stats.total;
+      document.getElementById('count-teacher').textContent = stats.byRole.teacher || 0;
+      document.getElementById('count-parent').textContent = stats.byRole.parent || 0;
+      document.getElementById('count-student').textContent = stats.byRole.student || 0;
+
+      // Load responses
+      const respRes = await fetch('/api/responses');
+      const responses = await respRes.json();
+      const tbody = document.getElementById('table-body');
+
+      if (responses.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="icon">📋</div>No responses yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = responses.map(r => {
+        const answersStr = JSON.stringify(r.answers);
+        const truncated = answersStr.length > 80 ? answersStr.substring(0, 80) + '...' : answersStr;
+        return `<tr>
+          <td>${r.id}</td>
+          <td><span class="role-badge ${r.role}">${r.role}</span></td>
+          <td class="answers-cell" title="${answersStr.replace(/"/g, '&quot;')}">${truncated}</td>
+          <td>${new Date(r.submitted_at + 'Z').toLocaleString()}</td>
+          <td>${r.ip_address || '-'}</td>
+        </tr>`;
+      }).join('');
+
+    } catch (err) {
+      console.error('Failed to load data:', err);
+    }
+  }
+
+  // Initial load
+  loadData();
+
+  // Auto-refresh every 30 seconds
+  setInterval(loadData, 30000);
+</script>
+</body>
+</html>
